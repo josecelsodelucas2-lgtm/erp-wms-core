@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP Consinco + WMS Core | Portal Operacional & Coletor Zebra</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --panel: #1e293b;
+      --input: #020617;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --mono: 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar ERP Consinco Style */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--green), #059669);
+      color: #020617;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .brand h1 { font-size: 18px; letter-spacing: 0.5px; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Layout Principal */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* Chassi Coletor Zebra */
+    .zebra-device {
+      background: #111827;
+      border: 3px solid #263042;
+      border-radius: 18px;
+      overflow: hidden;
+      font-family: var(--mono);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .zebra-top {
+      background: #020617;
+      padding: 8px 14px;
+      font-size: 11px;
+      color: var(--amber);
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .zebra-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .z-tab {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 12px 4px;
+      font-family: var(--mono);
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .z-tab.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .zebra-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .z-pane { display: none; flex-direction: column; gap: 10px; }
+    .z-pane.active { display: flex; }
+
+    label { font-size: 11px; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+    input, select {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    input:focus { outline: none; border-color: var(--green); }
+
+    .scan-box {
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px dashed var(--green);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .scan-box input { border-color: var(--green); color: var(--green); font-weight: bold; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-green { background: var(--green); color: #020617; }
+    .btn-amber { background: var(--amber); color: #020617; }
+    .btn-blue { background: var(--blue); color: #fff; }
+
+    .z-list {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 110px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .z-item {
+      padding: 7px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .z-item:last-child { border-bottom: none; }
+    .z-item.done { opacity: 0.5; text-decoration: line-through; color: var(--green); }
+
+    .z-log {
+      background: #02040a;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 11px;
+      color: var(--green);
+      min-height: 54px;
+    }
+
+    /* Painel Direito: Retaguarda ERP + Mapa WMS */
+    .erp-column { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 { font-size: 15px; color: var(--amber); font-family: var(--mono); }
+
+    /* Grid de Endereços do Galpão */
+    .warehouse-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .bin-card {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .bin-card.occupied { border-left: 4px solid var(--green); }
+    .bin-card.doca { border-left: 4px solid var(--amber); }
+    .bin-card.empty { border-left: 4px solid var(--muted); opacity: 0.75; }
+
+    .bin-code { font-weight: bold; font-size: 13px; margin-bottom: 4px; }
+    .bin-type { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+    .bin-stock { color: var(--green); font-weight: bold; }
+
+    /* Tabela Kardex */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono); }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; }
+    .tag { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+    .tag-in { background: rgba(16,185,129,0.2); color: var(--green); }
+    .tag-out { background: rgba(239,68,68,0.2); color: var(--red); }
+    .tag-mov { background: rgba(59,130,246,0.2); color: var(--blue); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">ERP + WMS</div>
+    <div>
+      <h1>Consinco Core & Warehouse Management</h1>
+      <span>Controle de Embalagens (EAN/DUN) • Conferência Cega • Picking FEFO • Kardex</span>
+    </div>
+  </div>
+  <div class="mode-switch">
+    <span class="dot"></span>
+    <span>MODO:</span>
+    <select id="appMode" style="width:auto; padding:4px 8px; font-size:12px;" onchange="logMsg('Modo alterado para ' + this.value)">
+      <option value="DEMO">SIMULADOR STANDALONE (GITHUB PAGES)</option>
+      <option value="API">API LOCALHOST:3333 (FASTIFY + PRISMA)</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- COLUNA ESQUERDA: COLETOR ZEBRA -->
+  <section class="zebra-device">
+    <div class="zebra-top">
+      <span>ZEBRA TC-WMS // DATAWEDGE</span>
+      <span id="clock">12:00</span>
+    </div>
+
+    <div class="zebra-tabs">
+      <button class="z-tab active" onclick="openTab('rec', this)">1. RECEB</button>
+      <button class="z-tab" onclick="openTab('pick', this)">2. PICKING</button>
+      <button class="z-tab" onclick="openTab('put', this)">3. GUARDA</button>
+    </div>
+
+    <div class="zebra-body">
+      <!-- ABA 1: RECEBIMENTO CEGO -->
+      <div id="tab-rec" class="z-pane active">
+        <div class="row-2">
+          <div>
+            <label>Pedido Compra</label>
+            <input id="recPedido" value="PED-COMPRA-001" />
+          </div>
+          <div>
+            <label>Doca Entrada</label>
+            <input id="recDoca" value="DOCA-ENT-01" readonly />
+          </div>
+        </div>
+
+        <div class="scan-box">
+          <label>[SCAN] Bipar Código (Clique ou Enter)</label>
+          <input id="recBarcode" value="17892000200202" placeholder="EAN-13 ou DUN-14" />
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Qtd Volumes</label>
+            <input id="recQtd" type="number" value="20" min="1" />
+          </div>
+          <div>
+            <label>Lote / Validade</label>
+            <input id="recLote" value="LT-CAFE-2026 (2027-12)" />
+          </div>
+        </div>
+
+        <button class="btn btn-amber" onclick="biparRecebimento()">+ BIPAR VOLUME (DUN-14 x10 UN)</button>
+
+        <div class="z-list" id="recList">
+          <div style="color:var(--muted); text-align:center; padding:16px;">
+            Bipe o código 17892000200202 (Fardo Café x10 UN)
+          </div>
+        </div>
+
+        <button class="btn btn-green" onclick="finalizarRecebimento()">FINALIZAR CONFERÊNCIA CEGA</button>
+      </div>
+
+      <!-- ABA 2: PICKING FEFO -->
+      <div id="tab-pick" class="z-pane">
+        <div class="row-2">
+          <div>
+            <label>Pedido Venda</label>
+            <input id="pickPedido" value="PED-VENDA-004 (36 UN)" />
+          </div>
+          <div>
+            <label>Doca Saída</label>
+            <input id="pickDoca" value="DOCA-SAI-01" readonly />
+          </div>
+        </div>
+
+        <button class="btn btn-blue" onclick="gerarOndaFEFO()">1. GERAR ONDA FEFO (QUEBRA LOTE)</button>
+
+        <div class="z-list" id="pickList">
+          <div style="color:var(--muted); text-align:center; padding:16px;">
+            Clique acima para calcular roteiro FEFO
+          </div>
+        </div>
+
+        <button class="btn btn-green" onclick="expedirVenda()">2. CONFIRMAR COLETA & EXPEDIR</button>
+      </div>
+
+      <!-- ABA 3: PUT-AWAY (GUARDA) -->
+      <div id="tab-put" class="z-pane">
+        <div>
+          <label>Origem (Doca)</label>
+          <input value="DOCA-ENT-01" readonly />
+        </div>
+        <div>
+          <label>Endereço Destino Sugerido (Pulmão)</label>
+          <input id="putDestino" value="R01-P01-N03-A01" />
+        </div>
+        <button class="btn btn-green" onclick="executarPutAway()">TRANSFERIR DOCA → PULMÃO</button>
+      </div>
+    </div>
+
+    <div class="z-log" id="zLog">> Terminal Zebra pronto. Teste o Recebimento ou Picking FEFO.</div>
+  </section>
+
+  <!-- COLUNA DIREITA: MAPA DO ARMAZÉM & KARDEX -->
+  <section class="erp-column">
+    <div class="card">
+      <div class="card-header">
+        <h2>MAPA FÍSICO DO ARMAZÉM (WMS END-TO-END)</h2>
+        <span style="font-size:12px; color:var(--muted);">Atualização em Tempo Real</span>
+      </div>
+      <div class="warehouse-grid" id="warehouseGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>KARDEX — TRILHA DE AUDITORIA IMUTÁVEL</h2>
+        <span style="font-size:12px; color:var(--green);">100% Rastreável</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>HORA</th>
+              <th>OPERAÇÃO</th>
+              <th>SKU / PRODUTO</th>
+              <th>ORIGEM → DESTINO</th>
+              <th>QTD (UN)</th>
+            </tr>
+          </thead>
+          <tbody id="kardexBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Base de dados inicial em memória (espelho do prisma/seed.ts)
+  const catalogo = {
+    '17892000200202': { sku: 'MER-00240', desc: 'CAFE TRAD 500G', fator: 10 },
+    '7892000200205':  { sku: 'MER-00240', desc: 'CAFE TRAD 500G', fator: 1 },
+    '17891000100108': { sku: 'BEB-00105', desc: 'LEITE UHT 1L', fator: 12 },
+    '7891000100101':  { sku: 'BEB-00105', desc: 'LEITE UHT 1L', fator: 1 }
+  };
+
+  let enderecos = [
+    { codigo: 'DOCA-ENT-01', tipo: 'DOCA ENTRADA', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'R01-P02-N01-A01', tipo: 'PICKING (FEFO 1º)', sku: 'BEB-00105', lote: 'LT-2026-09A (Val: 03/27)', qtd: 24 },
+    { codigo: 'R01-P01-N01-A01', tipo: 'PICKING (FEFO 2º)', sku: 'BEB-00105', lote: 'LT-2026-11B (Val: 05/27)', qtd: 120 },
+    { codigo: 'R01-P01-N03-A01', tipo: 'PULMÃO LIVRE', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-SAI-01', tipo: 'DOCA SAÍDA', sku: '-', lote: '-', qtd: 0 }
+  ];
+
+  let kardex = [
+    { hora: '08:00', tipo: 'AJUSTE_INV', tag: 'tag-mov', sku: 'BEB-00105', rota: 'EXT → R01-P02-N01-A01', qtd: '+24' },
+    { hora: '08:00', tipo: 'AJUSTE_INV', tag: 'tag-mov', sku: 'BEB-00105', rota: 'EXT → R01-P01-N01-A01', qtd: '+120' }
+  ];
+
+  let bufferRecebimento = [];
+  let ondaAtual = [];
+
+  function beep(ok = true) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.frequency.value = ok ? 1200 : 220;
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (ok ? 0.1 : 0.3));
+    } catch(e) {}
+  }
+
+  function logMsg(txt) {
+    document.getElementById('zLog').textContent = '> ' + txt;
+  }
+
+  function openTab(name, btn) {
+    document.querySelectorAll('.z-pane, .z-tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function renderAll() {
+    // Mapa de Endereços
+    document.getElementById('warehouseGrid').innerHTML = enderecos.map(e => {
+      const cls = e.tipo.includes('DOCA') ? 'doca' : (e.qtd > 0 ? 'occupied' : 'empty');
+      return `
+        <div class="bin-card ${cls}">
+          <div class="bin-code">${e.codigo}</div>
+          <div class="bin-type">${e.tipo}</div>
+          <div>SKU: <strong>${e.sku}</strong></div>
+          <div style="font-size:10px; color:var(--muted); margin:2px 0;">${e.lote}</div>
+          <div class="bin-stock">Saldo: ${e.qtd} UN</div>
+        </div>
+      `;
+    }).join('');
+
+    // Kardex
+    document.getElementById('kardexBody').innerHTML = kardex.map(k => `
+      <tr>
+        <td>${k.hora}</td>
+        <td><span class="tag ${k.tag}">${k.tipo}</span></td>
+        <td>${k.sku}</td>
+        <td>${k.rota}</td>
+        <td><strong>${k.qtd}</strong></td>
+      </tr>
+    `).join('');
+  }
+
+  // 1. RECEBIMENTO
+  function biparRecebimento() {
+    const code = document.getElementById('recBarcode').value.trim();
+    const qtd = Number(document.getElementById('recQtd').value);
+    const prod = catalogo[code];
+
+    if (!prod || qtd <= 0) {
+      beep(false);
+      logMsg('ERRO: Código de barras não cadastrado no ERP.');
+      return;
+    }
+
+    const totalUn = qtd * prod.fator;
+    bufferRecebimento.push({ ...prod, qtdVolumes: qtd, totalUn });
+    beep(true);
+    logMsg(`Bipado ${prod.sku}: ${qtd} vol x ${prod.fator} = ${totalUn} UN`);
+
+    document.getElementById('recList').innerHTML = bufferRecebimento.map(i => `
+      <div class="z-item">
+        <span>${i.sku} (${i.qtdVolumes}x${i.fator})</span>
+        <strong style="color:var(--green)">${i.totalUn} UN</strong>
+      </div>
+    `).join('');
+  }
+
+  function finalizarRecebimento() {
+    if (bufferRecebimento.length === 0) { beep(false); logMsg('Bipe ao menos 1 item antes.'); return; }
+    const total = bufferRecebimento.reduce((s, i) => s + i.totalUn, 0);
+    const sku = bufferRecebimento[0].sku;
+
+    const doca = enderecos.find(e => e.codigo === 'DOCA-ENT-01');
+    doca.sku = sku;
+    doca.lote = 'LT-CAFE-2026';
+    doca.qtd += total;
+
+    kardex.unshift({
+      hora: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+      tipo: 'ENTRADA_COMPRA',
+      tag: 'tag-in',
+      sku,
+      rota: 'FORNECEDOR → DOCA-ENT-01',
+      qtd: `+${total}`
+    });
+
+    bufferRecebimento = [];
+    document.getElementById('recList').innerHTML = '<div style="color:var(--green);text-align:center;padding:12px;">Conferência Cega Concluída!</div>';
+    beep(true);
+    logMsg(`Entrada de ${total} UN na DOCA-ENT-01! Vá na aba 3. GUARDA.`);
+    renderAll();
+  }
+
+  // 3. PUT-AWAY
+  function executarPutAway() {
+    const doca = enderecos.find(e => e.codigo === 'DOCA-ENT-01');
+    const destCode = document.getElementById('putDestino').value.trim();
+    const dest = enderecos.find(e => e.codigo === destCode);
+
+    if (!dest || doca.qtd <= 0) {
+      beep(false);
+      logMsg('Nada na doca para guardar ou endereço inválido.');
+      return;
+    }
+
+    const movQtd = doca.qtd;
+    dest.sku = doca.sku;
+    dest.lote = doca.lote;
+    dest.qtd += movQtd;
+    doca.qtd = 0; doca.sku = '-'; doca.lote = '-';
+
+    kardex.unshift({
+      hora: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+      tipo: 'PUT_AWAY',
+      tag: 'tag-mov',
+      sku: dest.sku,
+      rota: `DOCA-ENT-01 → ${dest.codigo}`,
+      qtd: `${movQtd}`
+    });
+
+    beep(true);
+    logMsg(`Guarda concluída! ${movQtd} UN armazenadas em ${dest.codigo}.`);
+    renderAll();
+  }
+
+  // 2. PICKING FEFO
+  function gerarOndaFEFO() {
+    ondaAtual = [
+      { end: 'R01-P02-N01-A01', sku: 'BEB-00105', lote: 'LT-2026-09A (Vence 1º)', qtd: 24, done: false },
+      { end: 'R01-P01-N01-A01', sku: 'BEB-00105', lote: 'LT-2026-11B (Vence 2º)', qtd: 12, done: false }
+    ];
+    beep(true);
+    logMsg('Onda FEFO gerada: 24 UN do lote antigo + 12 UN do lote novo.');
+    renderOnda();
+  }
+
+  function renderOnda() {
+    document.getElementById('pickList').innerHTML = ondaAtual.map((t, idx) => `
+      <div class="z-item ${t.done ? 'done' : ''}" onclick="ondaAtual[${idx}].done=!ondaAtual[${idx}].done;renderOnda();" style="cursor:pointer;">
+        <div>
+          <strong style="color:var(--amber)">${t.end}</strong> • ${t.sku}<br/>
+          <span style="font-size:10px;color:var(--muted)">${t.lote}</span>
+        </div>
+        <strong>${t.qtd} UN</strong>
+      </div>
+    `).join('');
+  }
+
+  function expedirVenda() {
+    if (ondaAtual.length === 0) { beep(false); logMsg('Gere a onda FEFO primeiro.'); return; }
+
+    const p2 = enderecos.find(e => e.codigo === 'R01-P02-N01-A01');
+    const p1 = enderecos.find(e => e.codigo === 'R01-P01-N01-A01');
+    if (p2.qtd < 24 || p1.qtd < 12) { beep(false); logMsg('Pedido já foi expedido.'); return; }
+
+    p2.qtd -= 24;
+    p1.qtd -= 12;
+
+    const hora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    kardex.unshift(
+      { hora, tipo: 'SAIDA_VENDA', tag: 'tag-out', sku: 'BEB-00105', rota: 'R01-P01-N01-A01 → CLIENTE', qtd: '-12' },
+      { hora, tipo: 'SAIDA_VENDA', tag: 'tag-out', sku: 'BEB-00105', rota: 'R01-P02-N01-A01 → CLIENTE', qtd: '-24' }
+    );
+
+    ondaAtual = [];
+    document.getElementById('pickList').innerHTML = '<div style="color:var(--green);text-align:center;padding:12px;">Pedido Faturado e Expedido!</div>';
+    beep(true);
+    logMsg('Pedido expedido com sucesso! Saldos e Kardex atualizados.');
+    renderAll();
+  }
+
+  setInterval(() => {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  }, 1000);
+
+  renderAll();
+</script>
+</body>
+</html>
