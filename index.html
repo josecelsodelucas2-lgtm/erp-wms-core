@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ERP Consinco + WMS Core | Portal Operacional & Coletor Zebra</title>
+  <title>ERP Consinco + WMS Core | 10 Docas & Centro de Distribuição</title>
   <style>
     :root {
       --bg: #070b14;
@@ -17,6 +17,7 @@
       --amber: #f59e0b;
       --blue: #3b82f6;
       --red: #ef4444;
+      --purple: #a855f7;
       --mono: 'Consolas', 'Courier New', monospace;
       --sans: system-ui, -apple-system, sans-serif;
     }
@@ -32,7 +33,6 @@
       flex-direction: column;
     }
 
-    /* Topbar ERP Consinco Style */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -54,35 +54,37 @@
       font-family: var(--mono);
       font-size: 13px;
     }
-    .brand h1 { font-size: 18px; letter-spacing: 0.5px; }
+    .brand h1 { font-size: 18px; letter-spacing: 0.4px; }
     .brand span { font-size: 12px; color: var(--muted); display: block; }
 
-    .mode-switch {
+    .kpi-bar {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--input);
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-family: var(--mono);
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .kpi-pill {
+      background: var(--input);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
 
-    /* Layout Principal */
+    .kpi-pill strong { color: var(--green); }
+
     main {
-      max-width: 1280px;
+      max-width: 1400px;
       width: 100%;
       margin: 20px auto;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 430px 1fr;
       gap: 20px;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1024px) {
       main { grid-template-columns: 1fr; }
     }
 
@@ -96,6 +98,9 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.6);
       display: flex;
       flex-direction: column;
+      align-self: start;
+      position: sticky;
+      top: 16px;
     }
 
     .zebra-top {
@@ -144,19 +149,22 @@
       background: var(--input);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 6px;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    input:focus { outline: none; border-color: var(--green); }
+    input:focus, select:focus { outline: none; border-color: var(--green); }
 
     .scan-box {
       background: rgba(16, 185, 129, 0.06);
       border: 1px dashed var(--green);
       padding: 10px;
       border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .scan-box input { border-color: var(--green); color: var(--green); font-weight: bold; }
@@ -173,8 +181,10 @@
       font-size: 12px;
       cursor: pointer;
       text-transform: uppercase;
+      transition: opacity 0.15s;
     }
 
+    .btn:hover { opacity: 0.9; }
     .btn-green { background: var(--green); color: #020617; }
     .btn-amber { background: var(--amber); color: #020617; }
     .btn-blue { background: var(--blue); color: #fff; }
@@ -184,7 +194,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       min-height: 110px;
-      max-height: 180px;
+      max-height: 185px;
       overflow-y: auto;
       padding: 8px;
       font-size: 12px;
@@ -196,10 +206,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .z-item:last-child { border-bottom: none; }
-    .z-item.done { opacity: 0.5; text-decoration: line-through; color: var(--green); }
+    .z-item.done { opacity: 0.45; text-decoration: line-through; color: var(--green); }
 
     .z-log {
       background: #02040a;
@@ -210,8 +221,8 @@
       min-height: 54px;
     }
 
-    /* Painel Direito: Retaguarda ERP + Mapa WMS */
-    .erp-column { display: flex; flex-direction: column; gap: 20px; }
+    /* Painel Direito */
+    .erp-column { display: flex; flex-direction: column; gap: 18px; }
 
     .card {
       background: var(--surface);
@@ -224,40 +235,69 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .card-header h2 { font-size: 15px; color: var(--amber); font-family: var(--mono); }
+    .card-header h2 { font-size: 14px; color: var(--amber); font-family: var(--mono); }
+
+    /* Grid de 10 Docas */
+    .docks-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .docks-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .dock-card {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .dock-card.in { border-top: 3px solid var(--amber); }
+    .dock-card.out { border-top: 3px solid var(--blue); }
+    .dock-card.busy { background: rgba(245, 158, 11, 0.1); border-color: var(--amber); }
+
+    .dock-title { font-weight: bold; font-size: 12px; margin-bottom: 2px; }
+    .dock-sub { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .dock-status { font-weight: bold; color: var(--green); }
 
     /* Grid de Endereços do Galpão */
     .warehouse-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
     }
 
     .bin-card {
       background: var(--input);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px;
+      padding: 9px;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .bin-card.occupied { border-left: 4px solid var(--green); }
-    .bin-card.doca { border-left: 4px solid var(--amber); }
-    .bin-card.empty { border-left: 4px solid var(--muted); opacity: 0.75; }
+    .bin-card.empty { border-left: 4px solid var(--muted); opacity: 0.72; }
 
-    .bin-code { font-weight: bold; font-size: 13px; margin-bottom: 4px; }
-    .bin-type { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
-    .bin-stock { color: var(--green); font-weight: bold; }
+    .bin-code { font-weight: bold; font-size: 12px; margin-bottom: 3px; color: var(--text); }
+    .bin-type { font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+    .bin-stock { color: var(--green); font-weight: bold; margin-top: 3px; }
 
     /* Tabela Kardex */
     table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono); }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 11px; }
     .tag { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
     .tag-in { background: rgba(16,185,129,0.2); color: var(--green); }
@@ -271,17 +311,14 @@
   <div class="brand">
     <div class="brand-badge">ERP + WMS</div>
     <div>
-      <h1>Consinco Core & Warehouse Management</h1>
-      <span>Controle de Embalagens (EAN/DUN) • Conferência Cega • Picking FEFO • Kardex</span>
+      <h1>Consinco Core & Centro de Distribuição (10 Docas)</h1>
+      <span>Multi-Embalagens (EAN/DUN) • Conferência Cega • Put-Away • Picking FEFO • Kardex</span>
     </div>
   </div>
-  <div class="mode-switch">
-    <span class="dot"></span>
-    <span>MODO:</span>
-    <select id="appMode" style="width:auto; padding:4px 8px; font-size:12px;" onchange="logMsg('Modo alterado para ' + this.value)">
-      <option value="DEMO">SIMULADOR STANDALONE (GITHUB PAGES)</option>
-      <option value="API">API LOCALHOST:3333 (FASTIFY + PRISMA)</option>
-    </select>
+  <div class="kpi-bar">
+    <div class="kpi-pill">DOCAS ATIVAS: <strong>10 (5 ENT / 5 SAI)</strong></div>
+    <div class="kpi-pill">SKUs ATIVOS: <strong>8 MATERIAIS</strong></div>
+    <div class="kpi-pill">ESTOQUE TOTAL: <strong id="totalStockKpi">0 UN</strong></div>
   </div>
 </header>
 
@@ -295,8 +332,8 @@
 
     <div class="zebra-tabs">
       <button class="z-tab active" onclick="openTab('rec', this)">1. RECEB</button>
-      <button class="z-tab" onclick="openTab('pick', this)">2. PICKING</button>
-      <button class="z-tab" onclick="openTab('put', this)">3. GUARDA</button>
+      <button class="z-tab" onclick="openTab('put', this)">2. GUARDA</button>
+      <button class="z-tab" onclick="openTab('pick', this)">3. PICKING</button>
     </div>
 
     <div class="zebra-body">
@@ -304,97 +341,152 @@
       <div id="tab-rec" class="z-pane active">
         <div class="row-2">
           <div>
-            <label>Pedido Compra</label>
-            <input id="recPedido" value="PED-COMPRA-001" />
+            <label>Pedido Compra / NF-e</label>
+            <input id="recPedido" value="NF-e 45129" />
           </div>
           <div>
-            <label>Doca Entrada</label>
-            <input id="recDoca" value="DOCA-ENT-01" readonly />
+            <label>Doca de Entrada (01–05)</label>
+            <select id="recDoca">
+              <option value="DOCA-ENT-01">DOCA-ENT-01 (Secos A)</option>
+              <option value="DOCA-ENT-02">DOCA-ENT-02 (Secos B)</option>
+              <option value="DOCA-ENT-03">DOCA-ENT-03 (Bebidas)</option>
+              <option value="DOCA-ENT-04">DOCA-ENT-04 (Limpeza/Hig)</option>
+              <option value="DOCA-ENT-05">DOCA-ENT-05 (Cross-Dock)</option>
+            </select>
           </div>
         </div>
 
         <div class="scan-box">
-          <label>[SCAN] Bipar Código (Clique ou Enter)</label>
-          <input id="recBarcode" value="17892000200202" placeholder="EAN-13 ou DUN-14" />
+          <div>
+            <label>Catálogo Rápido (Auto-preenche EAN/DUN)</label>
+            <select id="recCatalogSelect" onchange="selecionarMaterialCatalogo(this.value)">
+              <option value="17892000200202">MER-00240 | Café Trad 500g (Fardo x10)</option>
+              <option value="17891000100108">BEB-00105 | Leite UHT 1L (Caixa x12)</option>
+              <option value="17893000300301">MER-00310 | Arroz Tipo 1 5kg (Fardo x6)</option>
+              <option value="17893000300318">MER-00315 | Feijão Carioca 1kg (Fardo x10)</option>
+              <option value="17894000400407">MER-00402 | Óleo de Soja 900ml (Caixa x20)</option>
+              <option value="17894000400452">MER-00450 | Açúcar Refinado 1kg (Fardo x10)</option>
+              <option value="17895000500515">LIM-00512 | Detergente Neutro (Caixa x24)</option>
+              <option value="17896000600628">HIG-00620 | Papel Higiênico 12un (Fardo x4)</option>
+            </select>
+          </div>
+          <div>
+            <label>[SCAN] Código de Barras (EAN-13 / DUN-14)</label>
+            <input id="recBarcode" value="17892000200202" />
+          </div>
         </div>
 
         <div class="row-2">
           <div>
-            <label>Qtd Volumes</label>
-            <input id="recQtd" type="number" value="20" min="1" />
+            <label>Qtd Volumes Lidos</label>
+            <input id="recQtd" type="number" value="15" min="1" />
           </div>
           <div>
             <label>Lote / Validade</label>
-            <input id="recLote" value="LT-CAFE-2026 (2027-12)" />
+            <input id="recLote" value="LT-2026-12A (Val: 11/27)" />
           </div>
         </div>
 
-        <button class="btn btn-amber" onclick="biparRecebimento()">+ BIPAR VOLUME (DUN-14 x10 UN)</button>
+        <button class="btn btn-amber" onclick="biparRecebimento()">+ BIPAR VOLUME NA CONFERÊNCIA</button>
 
         <div class="z-list" id="recList">
           <div style="color:var(--muted); text-align:center; padding:16px;">
-            Bipe o código 17892000200202 (Fardo Café x10 UN)
+            Selecione o material, a doca e clique em BIPAR VOLUME.
           </div>
         </div>
 
         <button class="btn btn-green" onclick="finalizarRecebimento()">FINALIZAR CONFERÊNCIA CEGA</button>
       </div>
 
-      <!-- ABA 2: PICKING FEFO -->
+      <!-- ABA 2: PUT-AWAY (GUARDA) -->
+      <div id="tab-put" class="z-pane">
+        <div>
+          <label>Doca de Origem (Com saldo conferido)</label>
+          <select id="putOrigem">
+            <option value="DOCA-ENT-01">DOCA-ENT-01</option>
+            <option value="DOCA-ENT-02">DOCA-ENT-02</option>
+            <option value="DOCA-ENT-03">DOCA-ENT-03</option>
+            <option value="DOCA-ENT-04">DOCA-ENT-04</option>
+            <option value="DOCA-ENT-05">DOCA-ENT-05</option>
+          </select>
+        </div>
+        <div>
+          <label>Endereço Destino no Galpão (Picking / Pulmão)</label>
+          <select id="putDestino">
+            <option value="R01-P01-N03-A01">R01-P01-N03-A01 (Pulmão Secos A)</option>
+            <option value="R01-P02-N03-A01">R01-P02-N03-A01 (Pulmão Secos B)</option>
+            <option value="R02-P01-N01-A01">R02-P01-N01-A01 (Picking Grãos)</option>
+            <option value="R02-P02-N01-A01">R02-P02-N01-A01 (Picking Mercearia)</option>
+            <option value="R03-P01-N01-A01">R03-P01-N01-A01 (Picking Limpeza)</option>
+            <option value="R03-P02-N01-A01">R03-P02-N01-A01 (Picking Higiene)</option>
+          </select>
+        </div>
+        <button class="btn btn-green" onclick="executarPutAway()">TRANSFERIR DOCA → ENDEREÇO</button>
+      </div>
+
+      <!-- ABA 3: PICKING FEFO & EXPEDIÇÃO -->
       <div id="tab-pick" class="z-pane">
         <div class="row-2">
           <div>
-            <label>Pedido Venda</label>
-            <input id="pickPedido" value="PED-VENDA-004 (36 UN)" />
+            <label>Pedido de Saída</label>
+            <select id="pickPedidoSelect">
+              <option value="LEITE_36">PED-104 | 36 UN Leite UHT (FEFO)</option>
+              <option value="ARROZ_30">PED-105 | 30 UN Arroz 5kg</option>
+              <option value="OLEO_40">PED-106 | 40 UN Óleo Soja</option>
+            </select>
           </div>
           <div>
-            <label>Doca Saída</label>
-            <input id="pickDoca" value="DOCA-SAI-01" readonly />
+            <label>Doca de Saída (01–05)</label>
+            <select id="pickDoca">
+              <option value="DOCA-SAI-01">DOCA-SAI-01 (Rota Capital)</option>
+              <option value="DOCA-SAI-02">DOCA-SAI-02 (Rota Interior)</option>
+              <option value="DOCA-SAI-03">DOCA-SAI-03 (Atacado)</option>
+              <option value="DOCA-SAI-04">DOCA-SAI-04 (Expresso)</option>
+              <option value="DOCA-SAI-05">DOCA-SAI-05 (Transferência)</option>
+            </select>
           </div>
         </div>
 
-        <button class="btn btn-blue" onclick="gerarOndaFEFO()">1. GERAR ONDA FEFO (QUEBRA LOTE)</button>
+        <button class="btn btn-blue" onclick="gerarOndaFEFO()">1. GERAR ONDA DE SEPARAÇÃO (FEFO)</button>
 
         <div class="z-list" id="pickList">
           <div style="color:var(--muted); text-align:center; padding:16px;">
-            Clique acima para calcular roteiro FEFO
+            Escolha o pedido e gere a onda FEFO.
           </div>
         </div>
 
-        <button class="btn btn-green" onclick="expedirVenda()">2. CONFIRMAR COLETA & EXPEDIR</button>
-      </div>
-
-      <!-- ABA 3: PUT-AWAY (GUARDA) -->
-      <div id="tab-put" class="z-pane">
-        <div>
-          <label>Origem (Doca)</label>
-          <input value="DOCA-ENT-01" readonly />
-        </div>
-        <div>
-          <label>Endereço Destino Sugerido (Pulmão)</label>
-          <input id="putDestino" value="R01-P01-N03-A01" />
-        </div>
-        <button class="btn btn-green" onclick="executarPutAway()">TRANSFERIR DOCA → PULMÃO</button>
+        <button class="btn btn-green" onclick="expedirVenda()">2. CONFERIR NA DOCA & EXPEDIR</button>
       </div>
     </div>
 
-    <div class="z-log" id="zLog">> Terminal Zebra pronto. Teste o Recebimento ou Picking FEFO.</div>
+    <div class="z-log" id="zLog">> Terminal Zebra pronto. 10 docas e 8 materiais carregados.</div>
   </section>
 
-  <!-- COLUNA DIREITA: MAPA DO ARMAZÉM & KARDEX -->
+  <!-- COLUNA DIREITA: 10 DOCAS + ARMAZÉM + KARDEX -->
   <section class="erp-column">
+    <!-- PAINEL DAS 10 DOCAS -->
     <div class="card">
       <div class="card-header">
-        <h2>MAPA FÍSICO DO ARMAZÉM (WMS END-TO-END)</h2>
-        <span style="font-size:12px; color:var(--muted);">Atualização em Tempo Real</span>
+        <h2>PÁTIO DE DOCAS — 5 ENTRADA (RECEBIMENTO) & 5 SAÍDA (EXPEDIÇÃO)</h2>
+        <span style="font-size:11px; color:var(--muted);">Status em Tempo Real</span>
+      </div>
+      <div class="docks-grid" id="docksGrid"></div>
+    </div>
+
+    <!-- MAPA FÍSICO DE ARMAZENAGEM -->
+    <div class="card">
+      <div class="card-header">
+        <h2>ENDEREÇAMENTO INTERNO (PICKING & PULMÃO)</h2>
+        <span style="font-size:11px; color:var(--green);">Controle por Lote & Validade</span>
       </div>
       <div class="warehouse-grid" id="warehouseGrid"></div>
     </div>
 
+    <!-- KARDEX -->
     <div class="card">
       <div class="card-header">
         <h2>KARDEX — TRILHA DE AUDITORIA IMUTÁVEL</h2>
-        <span style="font-size:12px; color:var(--green);">100% Rastreável</span>
+        <span style="font-size:11px; color:var(--muted);">Últimas Movimentações</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -402,7 +494,7 @@
             <tr>
               <th>HORA</th>
               <th>OPERAÇÃO</th>
-              <th>SKU / PRODUTO</th>
+              <th>SKU / MATERIAL</th>
               <th>ORIGEM → DESTINO</th>
               <th>QTD (UN)</th>
             </tr>
@@ -415,25 +507,45 @@
 </main>
 
 <script>
-  // Base de dados inicial em memória (espelho do prisma/seed.ts)
   const catalogo = {
     '17892000200202': { sku: 'MER-00240', desc: 'CAFE TRAD 500G', fator: 10 },
-    '7892000200205':  { sku: 'MER-00240', desc: 'CAFE TRAD 500G', fator: 1 },
     '17891000100108': { sku: 'BEB-00105', desc: 'LEITE UHT 1L', fator: 12 },
-    '7891000100101':  { sku: 'BEB-00105', desc: 'LEITE UHT 1L', fator: 1 }
+    '17893000300301': { sku: 'MER-00310', desc: 'ARROZ TIPO 1 5KG', fator: 6 },
+    '17893000300318': { sku: 'MER-00315', desc: 'FEIJAO CARIOCA 1KG', fator: 10 },
+    '17894000400407': { sku: 'MER-00402', desc: 'OLEO SOJA 900ML', fator: 20 },
+    '17894000400452': { sku: 'MER-00450', desc: 'ACUCAR REFINADO 1KG', fator: 10 },
+    '17895000500515': { sku: 'LIM-00512', desc: 'DETERGENTE 500ML', fator: 24 },
+    '17896000600628': { sku: 'HIG-00620', desc: 'PAPEL HIGIENICO 12UN', fator: 4 }
   };
 
+  let docas = [
+    { codigo: 'DOCA-ENT-01', dir: 'IN', setor: 'Secos A', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-ENT-02', dir: 'IN', setor: 'Secos B', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-ENT-03', dir: 'IN', setor: 'Bebidas', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-ENT-04', dir: 'IN', setor: 'Limpeza/Hig', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-ENT-05', dir: 'IN', setor: 'Cross-Dock', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-SAI-01', dir: 'OUT', setor: 'Rota Capital', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-SAI-02', dir: 'OUT', setor: 'Rota Interior', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-SAI-03', dir: 'OUT', setor: 'Atacado', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-SAI-04', dir: 'OUT', setor: 'Expresso', sku: '-', lote: '-', qtd: 0 },
+    { codigo: 'DOCA-SAI-05', dir: 'OUT', setor: 'Transferência', sku: '-', lote: '-', qtd: 0 }
+  ];
+
   let enderecos = [
-    { codigo: 'DOCA-ENT-01', tipo: 'DOCA ENTRADA', sku: '-', lote: '-', qtd: 0 },
-    { codigo: 'R01-P02-N01-A01', tipo: 'PICKING (FEFO 1º)', sku: 'BEB-00105', lote: 'LT-2026-09A (Val: 03/27)', qtd: 24 },
-    { codigo: 'R01-P01-N01-A01', tipo: 'PICKING (FEFO 2º)', sku: 'BEB-00105', lote: 'LT-2026-11B (Val: 05/27)', qtd: 120 },
-    { codigo: 'R01-P01-N03-A01', tipo: 'PULMÃO LIVRE', sku: '-', lote: '-', qtd: 0 },
-    { codigo: 'DOCA-SAI-01', tipo: 'DOCA SAÍDA', sku: '-', lote: '-', qtd: 0 }
+    { codigo: 'R01-P02-N01-A01', tipo: 'PICKING (FEFO 1º)', sku: 'BEB-00105', desc: 'LEITE UHT 1L', lote: 'LT-2026-09A (Val: 03/27)', qtd: 24 },
+    { codigo: 'R01-P01-N01-A01', tipo: 'PICKING (FEFO 2º)', sku: 'BEB-00105', desc: 'LEITE UHT 1L', lote: 'LT-2026-11B (Val: 05/27)', qtd: 120 },
+    { codigo: 'R02-P01-N01-A01', tipo: 'PICKING GRÃOS', sku: 'MER-00310', desc: 'ARROZ TIPO 1 5KG', lote: 'LT-ARR-01 (Val: 08/27)', qtd: 60 },
+    { codigo: 'R02-P01-N02-A01', tipo: 'PICKING GRÃOS', sku: 'MER-00315', desc: 'FEIJAO CARIOCA 1KG', lote: 'LT-FEI-04 (Val: 06/27)', qtd: 80 },
+    { codigo: 'R02-P02-N01-A01', tipo: 'PICKING MERCEARIA', sku: 'MER-00402', desc: 'OLEO SOJA 900ML', lote: 'LT-OLE-09 (Val: 09/27)', qtd: 100 },
+    { codigo: 'R02-P02-N02-A01', tipo: 'PICKING MERCEARIA', sku: 'MER-00450', desc: 'ACUCAR REFINADO 1KG', lote: 'LT-ACU-02 (Val: 12/27)', qtd: 90 },
+    { codigo: 'R03-P01-N01-A01', tipo: 'PICKING LIMPEZA', sku: 'LIM-00512', desc: 'DETERGENTE 500ML', lote: 'LT-LIM-11 (Val: 10/28)', qtd: 144 },
+    { codigo: 'R03-P02-N01-A01', tipo: 'PICKING HIGIENE', sku: 'HIG-00620', desc: 'PAPEL HIGIENICO 12UN', lote: 'LT-HIG-07 (Indeterm.)', qtd: 48 },
+    { codigo: 'R01-P01-N03-A01', tipo: 'PULMÃO SECOS A', sku: '-', desc: 'Endereço Livre', lote: '-', qtd: 0 },
+    { codigo: 'R01-P02-N03-A01', tipo: 'PULMÃO SECOS B', sku: '-', desc: 'Endereço Livre', lote: '-', qtd: 0 }
   ];
 
   let kardex = [
-    { hora: '08:00', tipo: 'AJUSTE_INV', tag: 'tag-mov', sku: 'BEB-00105', rota: 'EXT → R01-P02-N01-A01', qtd: '+24' },
-    { hora: '08:00', tipo: 'AJUSTE_INV', tag: 'tag-mov', sku: 'BEB-00105', rota: 'EXT → R01-P01-N01-A01', qtd: '+120' }
+    { hora: '08:00', tipo: 'SALDO_INICIAL', tag: 'tag-mov', sku: 'CD-GERAL (6 SKUs)', rota: 'INVENTÁRIO → PICKING', qtd: '666' }
   ];
 
   let bufferRecebimento = [];
@@ -460,23 +572,43 @@
     btn.classList.add('active');
   }
 
+  function selecionarMaterialCatalogo(ean) {
+    document.getElementById('recBarcode').value = ean;
+    const item = catalogo[ean];
+    if (item) logMsg(`Selecionado: ${item.sku} - ${item.desc} (Fator: ${item.fator} UN)`);
+  }
+
   function renderAll() {
-    // Mapa de Endereços
+    // 1. Renderizar 10 Docas
+    document.getElementById('docksGrid').innerHTML = docas.map(d => {
+      const dirClass = d.dir === 'IN' ? 'in' : 'out';
+      const busyClass = d.qtd > 0 ? 'busy' : '';
+      return `
+        <div class="dock-card ${dirClass} ${busyClass}">
+          <div class="dock-title">${d.codigo}</div>
+          <div class="dock-sub">${d.dir === 'IN' ? 'ENTRADA' : 'SAÍDA'} • ${d.setor}</div>
+          <div>${d.sku !== '-' ? `<strong>${d.sku}</strong>` : '<span style="color:var(--muted)">Livre</span>'}</div>
+          <div class="dock-status">${d.qtd > 0 ? d.qtd + ' UN' : '0 UN'}</div>
+        </div>
+      `;
+    }).join('');
+
+    // 2. Renderizar Endereços Internos
     document.getElementById('warehouseGrid').innerHTML = enderecos.map(e => {
-      const cls = e.tipo.includes('DOCA') ? 'doca' : (e.qtd > 0 ? 'occupied' : 'empty');
+      const cls = e.qtd > 0 ? 'occupied' : 'empty';
       return `
         <div class="bin-card ${cls}">
           <div class="bin-code">${e.codigo}</div>
           <div class="bin-type">${e.tipo}</div>
-          <div>SKU: <strong>${e.sku}</strong></div>
-          <div style="font-size:10px; color:var(--muted); margin:2px 0;">${e.lote}</div>
+          <div><strong>${e.sku}</strong> ${e.desc !== 'Endereço Livre' ? '- ' + e.desc : ''}</div>
+          <div style="font-size:10px; color:var(--muted); margin-top:2px;">${e.lote}</div>
           <div class="bin-stock">Saldo: ${e.qtd} UN</div>
         </div>
       `;
     }).join('');
 
-    // Kardex
-    document.getElementById('kardexBody').innerHTML = kardex.map(k => `
+    // 3. Renderizar Kardex e KPI Total
+    document.getElementById('kardexBody').innerHTML = kardex.slice(0, 12).map(k => `
       <tr>
         <td>${k.hora}</td>
         <td><span class="tag ${k.tag}">${k.tipo}</span></td>
@@ -485,22 +617,27 @@
         <td><strong>${k.qtd}</strong></td>
       </tr>
     `).join('');
+
+    const somaDocas = docas.reduce((s, d) => s + d.qtd, 0);
+    const somaGalpao = enderecos.reduce((s, e) => s + e.qtd, 0);
+    document.getElementById('totalStockKpi').textContent = `${somaDocas + somaGalpao} UN`;
   }
 
-  // 1. RECEBIMENTO
+  // 1. RECEBIMENTO CEGO
   function biparRecebimento() {
     const code = document.getElementById('recBarcode').value.trim();
     const qtd = Number(document.getElementById('recQtd').value);
+    const lote = document.getElementById('recLote').value.trim();
     const prod = catalogo[code];
 
     if (!prod || qtd <= 0) {
       beep(false);
-      logMsg('ERRO: Código de barras não cadastrado no ERP.');
+      logMsg('ERRO: Código de barras inválido ou quantidade zerada.');
       return;
     }
 
     const totalUn = qtd * prod.fator;
-    bufferRecebimento.push({ ...prod, qtdVolumes: qtd, totalUn });
+    bufferRecebimento.push({ ...prod, qtdVolumes: qtd, totalUn, lote });
     beep(true);
     logMsg(`Bipado ${prod.sku}: ${qtd} vol x ${prod.fator} = ${totalUn} UN`);
 
@@ -513,71 +650,94 @@
   }
 
   function finalizarRecebimento() {
-    if (bufferRecebimento.length === 0) { beep(false); logMsg('Bipe ao menos 1 item antes.'); return; }
-    const total = bufferRecebimento.reduce((s, i) => s + i.totalUn, 0);
-    const sku = bufferRecebimento[0].sku;
+    if (bufferRecebimento.length === 0) { beep(false); logMsg('Bipe ao menos 1 volume antes de finalizar.'); return; }
 
-    const doca = enderecos.find(e => e.codigo === 'DOCA-ENT-01');
-    doca.sku = sku;
-    doca.lote = 'LT-CAFE-2026';
-    doca.qtd += total;
+    const docaCode = document.getElementById('recDoca').value;
+    const nf = document.getElementById('recPedido').value;
+    const doca = docas.find(d => d.codigo === docaCode);
+    const hora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+
+    const ultimoItem = bufferRecebimento[bufferRecebimento.length - 1];
+    const totalRecebido = bufferRecebimento.reduce((s, i) => s + i.totalUn, 0);
+
+    doca.sku = ultimoItem.sku;
+    doca.desc = ultimoItem.desc;
+    doca.lote = ultimoItem.lote;
+    doca.qtd += totalRecebido;
 
     kardex.unshift({
-      hora: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+      hora,
       tipo: 'ENTRADA_COMPRA',
       tag: 'tag-in',
-      sku,
-      rota: 'FORNECEDOR → DOCA-ENT-01',
-      qtd: `+${total}`
+      sku: `${ultimoItem.sku} (${ultimoItem.desc})`,
+      rota: `${nf} → ${docaCode}`,
+      qtd: `+${totalRecebido}`
     });
 
     bufferRecebimento = [];
-    document.getElementById('recList').innerHTML = '<div style="color:var(--green);text-align:center;padding:12px;">Conferência Cega Concluída!</div>';
+    document.getElementById('recList').innerHTML = `<div style="color:var(--green);text-align:center;padding:12px;">Conferido na ${docaCode}!</div>`;
+    document.getElementById('putOrigem').value = docaCode;
     beep(true);
-    logMsg(`Entrada de ${total} UN na DOCA-ENT-01! Vá na aba 3. GUARDA.`);
+    logMsg(`${totalRecebido} UN alocadas em ${docaCode}. Use a aba 2. GUARDA para endereçar.`);
     renderAll();
   }
 
-  // 3. PUT-AWAY
+  // 2. PUT-AWAY (GUARDA)
   function executarPutAway() {
-    const doca = enderecos.find(e => e.codigo === 'DOCA-ENT-01');
-    const destCode = document.getElementById('putDestino').value.trim();
+    const origemCode = document.getElementById('putOrigem').value;
+    const destCode = document.getElementById('putDestino').value;
+    const doca = docas.find(d => d.codigo === origemCode);
     const dest = enderecos.find(e => e.codigo === destCode);
 
-    if (!dest || doca.qtd <= 0) {
+    if (!doca || !dest || doca.qtd <= 0) {
       beep(false);
-      logMsg('Nada na doca para guardar ou endereço inválido.');
+      logMsg(`A ${origemCode} está vazia. Faça um recebimento primeiro.`);
       return;
     }
 
     const movQtd = doca.qtd;
     dest.sku = doca.sku;
+    dest.desc = doca.desc || doca.sku;
     dest.lote = doca.lote;
     dest.qtd += movQtd;
-    doca.qtd = 0; doca.sku = '-'; doca.lote = '-';
 
     kardex.unshift({
       hora: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
       tipo: 'PUT_AWAY',
       tag: 'tag-mov',
       sku: dest.sku,
-      rota: `DOCA-ENT-01 → ${dest.codigo}`,
+      rota: `${origemCode} → ${destCode}`,
       qtd: `${movQtd}`
     });
 
+    doca.qtd = 0; doca.sku = '-'; doca.lote = '-';
     beep(true);
-    logMsg(`Guarda concluída! ${movQtd} UN armazenadas em ${dest.codigo}.`);
+    logMsg(`Guarda concluída! ${movQtd} UN transferidas para ${destCode}.`);
     renderAll();
   }
 
-  // 2. PICKING FEFO
+  // 3. PICKING FEFO & EXPEDIÇÃO
   function gerarOndaFEFO() {
-    ondaAtual = [
-      { end: 'R01-P02-N01-A01', sku: 'BEB-00105', lote: 'LT-2026-09A (Vence 1º)', qtd: 24, done: false },
-      { end: 'R01-P01-N01-A01', sku: 'BEB-00105', lote: 'LT-2026-11B (Vence 2º)', qtd: 12, done: false }
-    ];
+    const tipoPedido = document.getElementById('pickPedidoSelect').value;
+    ondaAtual = [];
+
+    if (tipoPedido === 'LEITE_36') {
+      ondaAtual = [
+        { end: 'R01-P02-N01-A01', sku: 'BEB-00105', desc: 'LEITE UHT 1L', lote: 'LT-2026-09A (Vence 1º)', qtd: 24, done: false },
+        { end: 'R01-P01-N01-A01', sku: 'BEB-00105', desc: 'LEITE UHT 1L', lote: 'LT-2026-11B (Vence 2º)', qtd: 12, done: false }
+      ];
+    } else if (tipoPedido === 'ARROZ_30') {
+      ondaAtual = [
+        { end: 'R02-P01-N01-A01', sku: 'MER-00310', desc: 'ARROZ TIPO 1 5KG', lote: 'LT-ARR-01', qtd: 30, done: false }
+      ];
+    } else if (tipoPedido === 'OLEO_40') {
+      ondaAtual = [
+        { end: 'R02-P02-N01-A01', sku: 'MER-00402', desc: 'OLEO SOJA 900ML', lote: 'LT-OLE-09', qtd: 40, done: false }
+      ];
+    }
+
     beep(true);
-    logMsg('Onda FEFO gerada: 24 UN do lote antigo + 12 UN do lote novo.');
+    logMsg(`Onda gerada (${ondaAtual.length} tarefa(s)). Clique nos itens para marcar coleta.`);
     renderOnda();
   }
 
@@ -594,25 +754,44 @@
   }
 
   function expedirVenda() {
-    if (ondaAtual.length === 0) { beep(false); logMsg('Gere a onda FEFO primeiro.'); return; }
+    if (ondaAtual.length === 0) { beep(false); logMsg('Gere a onda de separação primeiro.'); return; }
 
-    const p2 = enderecos.find(e => e.codigo === 'R01-P02-N01-A01');
-    const p1 = enderecos.find(e => e.codigo === 'R01-P01-N01-A01');
-    if (p2.qtd < 24 || p1.qtd < 12) { beep(false); logMsg('Pedido já foi expedido.'); return; }
-
-    p2.qtd -= 24;
-    p1.qtd -= 12;
-
+    const docaSaidaCode = document.getElementById('pickDoca').value;
+    const docaSaida = docas.find(d => d.codigo === docaSaidaCode);
     const hora = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
-    kardex.unshift(
-      { hora, tipo: 'SAIDA_VENDA', tag: 'tag-out', sku: 'BEB-00105', rota: 'R01-P01-N01-A01 → CLIENTE', qtd: '-12' },
-      { hora, tipo: 'SAIDA_VENDA', tag: 'tag-out', sku: 'BEB-00105', rota: 'R01-P02-N01-A01 → CLIENTE', qtd: '-24' }
-    );
+
+    for (const tarefa of ondaAtual) {
+      const bin = enderecos.find(e => e.codigo === tarefa.end);
+      if (!bin || bin.qtd < tarefa.qtd) {
+        beep(false);
+        logMsg(`Saldo insuficiente em ${tarefa.end} para expedir ${tarefa.sku}.`);
+        return;
+      }
+    }
+
+    let totalExpedido = 0;
+    for (const tarefa of ondaAtual) {
+      const bin = enderecos.find(e => e.codigo === tarefa.end);
+      bin.qtd -= tarefa.qtd;
+      totalExpedido += tarefa.qtd;
+
+      kardex.unshift({
+        hora,
+        tipo: 'SAIDA_VENDA',
+        tag: 'tag-out',
+        sku: `${tarefa.sku} (${tarefa.desc})`,
+        rota: `${tarefa.end} → ${docaSaidaCode}`,
+        qtd: `-${tarefa.qtd}`
+      });
+    }
+
+    docaSaida.sku = ondaAtual[0].sku;
+    docaSaida.qtd += totalExpedido;
 
     ondaAtual = [];
-    document.getElementById('pickList').innerHTML = '<div style="color:var(--green);text-align:center;padding:12px;">Pedido Faturado e Expedido!</div>';
+    document.getElementById('pickList').innerHTML = `<div style="color:var(--green);text-align:center;padding:12px;">Expedido pela ${docaSaidaCode}!</div>`;
     beep(true);
-    logMsg('Pedido expedido com sucesso! Saldos e Kardex atualizados.');
+    logMsg(`Expedição concluída na ${docaSaidaCode} (${totalExpedido} UN)!`);
     renderAll();
   }
 
