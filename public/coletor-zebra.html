@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zebra WMS Terminal | ERP-WMS Core</title>
+  <style>
+    :root { --bg: #090d16; --dev: #111827; --in: #030712; --bd: #374151; --txt: #f3f4f6; --grn: #10b981; --amb: #f59e0b; --blu: #3b82f6; --red: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+    body { background: var(--bg); color: var(--txt); display: flex; justify-content: center; padding: 12px; }
+    .zebra { width: 100%; max-width: 430px; background: var(--dev); border: 3px solid #263042; border-radius: 16px; overflow: hidden; }
+    .top { background: #030712; padding: 8px 14px; font-size: 12px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--bd); color: var(--amb); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #0b101b; border-bottom: 1px solid var(--bd); }
+    .tab { background: none; border: none; color: #9ca3af; padding: 10px; font-weight: bold; cursor: pointer; }
+    .tab.active { color: var(--grn); border-bottom: 2px solid var(--grn); }
+    .body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .pane { display: none; flex-direction: column; gap: 10px; }
+    .pane.active { display: flex; }
+    input { width: 100%; background: var(--in); border: 1px solid var(--bd); color: var(--txt); padding: 9px; border-radius: 6px; }
+    .scan { border: 1px dashed var(--grn); padding: 8px; border-radius: 6px; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; background: var(--grn); color: #030712; }
+    .btn-blu { background: var(--blu); color: #fff; }
+    .box { background: var(--in); border: 1px solid var(--bd); border-radius: 6px; padding: 8px; min-height: 90px; font-size: 12px; }
+    .log { background: #02040a; padding: 10px; font-size: 11px; color: var(--grn); border-top: 1px solid var(--bd); }
+  </style>
+</head>
+<body>
+<div class="zebra">
+  <div class="top"><span>ZEBRA TC-WMS // TERMINAL</span><span>ONLINE</span></div>
+  <div class="tabs">
+    <button class="tab active" onclick="go('rec',this)">1. RECEB</button>
+    <button class="tab" onclick="go('pick',this)">2. PICKING</button>
+    <button class="tab" onclick="go('kdx',this)">3. KARDEX</button>
+  </div>
+  <div class="body">
+    <input id="api" value="http://localhost:3333/api/v1/wms" placeholder="URL API" />
+    <input id="usr" placeholder="UUID Operador / Conferente (do Seed)" />
+    <div id="rec" class="pane active">
+      <input id="pedC" placeholder="UUID Pedido Compra" />
+      <input id="docE" value="DOCA-ENT-01" />
+      <div class="scan"><input id="bar" placeholder="[SCAN] EAN/DUN + Enter" /></div>
+      <input id="qtd" type="number" value="1" />
+      <input id="lot" value="LT-CAFE-2026" />
+      <div class="box" id="lstR">Nenhum item bipado.</div>
+      <button class="btn" onclick="sendRec()">FINALIZAR CONFERÊNCIA</button>
+    </div>
+    <div id="pick" class="pane">
+      <input id="pedV" placeholder="UUID Pedido Venda" />
+      <button class="btn btn-blu" onclick="onda()">1. GERAR ONDA FEFO</button>
+      <div class="box" id="lstP">Aguardando onda...</div>
+      <button class="btn" onclick="exp()">2. EXPEDIR PEDIDO</button>
+    </div>
+    <div id="kdx" class="pane">
+      <button class="btn btn-blu" onclick="kdx()">ATUALIZAR KARDEX</button>
+      <div class="box" id="lstK">Clique acima para consultar.</div>
+    </div>
+  </div>
+  <div class="log" id="log">> Terminal pronto.</div>
+</div>
+<script>
+  let itens = [];
+  const go = (id, b) => { document.querySelectorAll('.pane,.tab').forEach(e=>e.classList.remove('active')); document.getElementById(id).classList.add('active'); b.classList.add('active'); };
+  const log = m => document.getElementById('log').textContent = '> ' + m;
+  document.getElementById('bar').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      itens.push({ codigoBarras: e.target.value, quantidadeLida: Number(qtd.value), numeroLote: lot.value, dataValidade: '2027-12-01T00:00:00.000Z' });
+      lstR.innerHTML = itens.map(i => `<div>${i.codigoBarras} (x${i.quantidadeLida})</div>`).join('');
+      log('Bipado: ' + e.target.value); e.target.value = '';
+    }
+  });
+  async function sendRec() {
+    const r = await fetch(api.value + '/recebimento/conferencia-cega', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ pedidoId: pedC.value, docaEntradaCodigo: docE.value, usuarioId: usr.value, itensConferidos: itens }) });
+    const d = await r.json(); log(r.ok ? 'Status: ' + d.status : 'Erro: ' + d.message);
+  }
+  async function onda() {
+    const r = await fetch(api.value + '/picking/pedidos/' + pedV.value + '/gerar-onda', { method: 'POST' });
+    const d = await r.json(); lstP.innerHTML = r.ok ? d.roteiroSeparacao.map(t => `<div>${t.enderecoCodigo} - ${t.sku} (${t.quantidadeSeparar} UN)</div>`).join('') : d.message;
+  }
+  async function exp() {
+    const r = await fetch(api.value + '/expedicao/pedidos/' + pedV.value + '/expedir', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ docaSaidaCodigo: 'DOCA-SAI-01', usuarioId: usr.value }) });
+    const d = await r.json(); log(r.ok ? 'Expedido: ' + d.status : 'Erro: ' + d.message);
+  }
+  async function kdx() {
+    const r = await fetch(api.value + '/kardex?limit=10'); const d = await r.json();
+    lstK.innerHTML = d.data.map(m => `<div>${m.produto.sku} | ${m.tipo} | ${m.quantidade} UN</div>`).join('');
+  }
+</script>
+</body>
+</html>

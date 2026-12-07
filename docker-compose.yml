@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: erp_wms_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wms_admin
+      POSTGRES_PASSWORD: wms_password_2026
+      POSTGRES_DB: erp_wms_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata_erp_wms:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wms_admin -d erp_wms_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: erp_wms_redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redisdata_erp_wms:/data
+
+volumes:
+  pgdata_erp_wms:
+  redisdata_erp_wms:
